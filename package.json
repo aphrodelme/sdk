@@ -1,0 +1,23 @@
+{
+  "name": "@aphrodel/sdk",
+  "version": "1.0.0",
+  "description": "Aphrodel SDK: capped, public spending authority for AI agents on Robinhood Chain, signed payer checks for merchants, the x402 facilitator and signed data.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepare": "tsup"
+  },
+  "peerDependencies": { "viem": "^2.21.0" },
+  "devDependencies": { "@types/node": "^22.0.0", "tsup": "8.5.1", "typescript": "^5.9.3", "viem": "^2.21.0", "vitest": "^3.2.0" },
+  "engines": { "node": ">=18" },
+  "repository": { "type": "git", "url": "https://github.com/Aphrodelme/sdk" },
+  "homepage": "https://aphrodel.me",
+  "keywords": ["aphrodel", "x402", "ai-agents", "robinhood-chain", "erc-7579", "erc-8004", "safe"]
+}

@@ -1,0 +1,101 @@
+# Aphrodel SDK
+
+TypeScript SDK for [Aphrodel](https://aphrodel.me) on Robinhood Chain: give an AI agent capped, public spending
+authority, pay over x402 from it, check who pays you, take x402 payments as a merchant, and verify signed data.
+
+```bash
+npm install github:Aphrodelme/sdk viem
+```
+
+Defaults point at Aphrodel on Robinhood Chain (chain ID 4663): the policy module, the attestor, the lens and
+`https://api.aphrodel.me` (`APHRODEL_MAINNET`).
+
+## Agents: pay over x402
+
+Put the key file the dashboard saves (aphrodel.me, Dashboard, Agents) in the agent's environment:
+
+```ts
+import { agentFromEnv } from "@aphrodel/sdk";
+
+const agent = agentFromEnv();                       // APHRODEL_SIGNER_KEY, APHRODEL_ACCOUNT, APHRODEL_AGENT_ID, ...
+const res = await agent.x402Fetch("https://api.example.com/forecast");
+```
+
+`x402Fetch` reads the 402 terms, refills the float through the policy module when it is short, signs the EIP-3009
+authorization and repeats the request. `agent.ensureFloat(token, amount)` and `agent.session()` are there for finer
+control; a top-up above the session's caps is refused before anything is sent.
+
+## Operators: open a session from a script
+
+```ts
+import { signSessionConsent, operatorCalls, policyHash, type Policy } from "@aphrodel/sdk";
+
+const policy: Policy = {
+  caps: [{ token: USDG, perTx: 1_000_000n, perDay: 10_000_000n, floatMax: 5_000_000n }],
+  targets: [],
+  validUntil: expiry,
+  increaseDelay: 3600,
+};
+const consent = await signSessionConsent(signer, { chainId: 4663, module, account, agentId, policy });
+const data = operatorCalls.openSession(agentId, signer.address, policy, consent);   // send from the Safe
+```
+
+`operatorCalls` also builds `decreasePolicy`, `proposeIncrease`, `applyIncrease`, `cancelIncrease`, `pause`, `unpause`
+and `revoke`. `preflight()` tests a payment against a session before it is signed and names the rule that would refuse it.
+
+## Merchants: check a payer
+
+```ts
+import { checkPayment, readOnChain } from "@aphrodel/sdk";
+
+const v = await checkPayment(payer, process.env.APHRODEL_API_KEY!);   // signed check, verified against the attestor
+if (v.ok) {
+  // v.result.caps, v.result.status, v.result.verified, v.result.validUntil
+}
+
+const free = await readOnChain(publicClient, APHRODEL_MAINNET.lens, payer);   // the same reading, unsigned, from the chain
+```
+
+## Merchants: take x402 payments
+
+```ts
+import { FacilitatorApi } from "@aphrodel/sdk";
+
+const fac = new FacilitatorApi("https://api.aphrodel.me");
+const { splitter } = await fac.merchant(myWallet);              // your payment address: use it as payTo
+const verdict = await fac.verify({ x402Version: 2, paymentPayload, paymentRequirements });
+const settled = await fac.settle({ x402Version: 2, paymentPayload, paymentRequirements });
+await fac.saveProfile(walletClient, myWallet, { name: "Weather API", url: "https://example.com" });
+```
+
+Set `maxTimeoutSeconds: 300` in your prices: the facilitator settles an authorization that is still valid for at least
+120 seconds.
+
+## Data
+
+```ts
+import { verifyDataResponse } from "@aphrodel/sdk";
+
+const answer = await (await fetch("https://api.aphrodel.me/v1/data/datasets/agents?limit=5", {
+  headers: { authorization: `Bearer ${apiKey}` },
+})).json();
+const { ok } = await verifyDataResponse(answer, { signer: DATA_SIGNER, chainId: 4663 });
+```
+
+`GET https://api.aphrodel.me/v1/data/signer` gives `DATA_SIGNER`.
+
+## Develop
+
+```bash
+npm install          # also builds dist/
+npm run typecheck
+npm test
+```
+
+## Related
+
+[api](https://github.com/Aphrodelme/api) · [mcp](https://github.com/Aphrodelme/mcp) · [interfaces](https://github.com/Aphrodelme/interfaces) · [docs](https://github.com/Aphrodelme/docs)
+
+## License
+
+MIT

@@ -1,0 +1,83 @@
+/**
+ * Aphrodel SDK: capped, public spending authority for AI agents on Robinhood Chain, signed payer checks for merchants,
+ * the x402 facilitator and signed data.
+ */
+import type { Chain } from "viem";
+import { robinhoodChain as robinhoodChainDefinition } from "./shared";
+
+/** Robinhood Chain (4663), typed as a plain viem `Chain`. */
+export const robinhoodChain: Chain = robinhoodChainDefinition;
+
+export {
+  // operator
+  operatorCalls,
+  signSessionConsent,
+  policyHash,
+  agentWalletDigest,
+  type Policy,
+  type TokenCap,
+  type Target,
+  // agent
+  AgentClient,
+  // payer checks
+  AphrodelApi,
+  verifyCheck,
+  parseCheck,
+  readOnChain,
+  type CheckResponse,
+  // merchants: x402 facilitator and payment addresses
+  FacilitatorApi,
+  facilitatorCalls,
+  signPermit2Payment,
+  type MerchantView,
+  type SupportedKind,
+} from "./core";
+export { agentFromEnv, checkPayment, APHRODEL_MAINNET } from "./quick";
+export { preflight, allowanceOf, type PreflightStep, type PreflightResult, type Preflight, type Allowance } from "./preflight";
+export {
+  aphrodelPolicyModuleAbi,
+  aphrodelAttestorAbi,
+  aphrodelLensAbi,
+  iMerchantSplitterAbi,
+  iMerchantSplitterFactoryAbi,
+  x402Permit2ProxyAbi,
+  iDataProviderRegistryAbi,
+  CHECK_VERSIONS,
+  SessionStatus,
+  AccountKind,
+  HEADER_REQUIRED,
+  HEADER_SIGNATURE,
+  HEADER_RESPONSE,
+  X402_VERSION,
+  encodeHeader,
+  decodeHeader,
+  caip2,
+  // data
+  DATA_DATASETS,
+  DATA_CATALOG,
+  dataDomain,
+  dataResponseTypes,
+  dataRecordsHash,
+  dataQueryHash,
+  verifyDataResponse,
+  type DatasetId,
+  type DataResponse,
+  type DataRecord,
+  type DataCatalogResponse,
+  type DataProvidersResponse,
+  type DataProviderView,
+  type DataPaymentRequirements,
+  type DataPricing,
+  type CheckResult,
+  type CheckResultV2,
+  type CheckVersion,
+  type TokenView,
+  type PaymentRequired,
+  type PaymentRequirements,
+  type PaymentPayload,
+  type PublicPaymentRequirements,
+  type PublicPaymentPayload,
+  type FacilitatorRequest,
+  type VerifyResponse,
+  type Resource,
+} from "./shared";

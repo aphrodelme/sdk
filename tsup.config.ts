@@ -1,0 +1,14 @@
+import { defineConfig } from "tsup";
+
+export default defineConfig({
+  entry: { index: "src/index.ts" },
+  outDir: "dist",
+  format: ["esm"],
+  target: "es2022",
+  platform: "node",
+  dts: true,
+  external: ["viem"],
+  sourcemap: false,
+  clean: true,
+  splitting: false,
+});
