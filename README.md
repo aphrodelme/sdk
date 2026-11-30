@@ -25,6 +25,24 @@ const res = await agent.x402Fetch("https://api.example.com/forecast");
 authorization and repeats the request. `agent.ensureFloat(token, amount)` and `agent.session()` are there for finer
 control; a top-up above the session's caps is refused before anything is sent.
 
+## Agents: ask the owner for more room
+
+When a payment would pass the caps, the agent can ask its owner instead of failing:
+
+```ts
+import { requestApproval } from "@aphrodel/sdk";
+
+const { path } = await requestApproval(agent.wallet, { apiUrl: "https://api.aphrodel.me", chainId: 4663 }, {
+  kind: "increase",                                  // or "topup" (with amount) or "resume"
+  token: USDG,
+  perTx: 5_000_000n, perDay: 50_000_000n, floatMax: 20_000_000n,
+});
+// send `https://aphrodel.me${path}` to the owner
+```
+
+The session signer signs the request; the API builds the owner's call itself and returns an approval link. Nothing
+changes until the owner signs from the wallet that owns the account, and a raise still waits the policy's increase delay.
+
 ## Operators: open a session from a script
 
 ```ts

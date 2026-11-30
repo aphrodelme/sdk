@@ -33,6 +33,8 @@ export {
   type SupportedKind,
 } from "./core";
 export { agentFromEnv, checkPayment, APHRODEL_MAINNET } from "./quick";
+// agent asks, owner approves
+export { requestApproval, type RequestInput } from "./requests";
 export { preflight, allowanceOf, type PreflightStep, type PreflightResult, type Preflight, type Allowance } from "./preflight";
 export {
   aphrodelPolicyModuleAbi,
