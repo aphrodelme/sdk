@@ -44,6 +44,7 @@ import {
   type PaymentPayload,
   type PaymentRequired,
   type PaymentRequirements,
+  type ReceiptResponse,
 } from "./shared";
 
 // ------------------------------------------------------------------ policy
@@ -381,6 +382,16 @@ export interface MerchantView {
   settled30d: { asset: Address; payments: number; amount: string }[];
 }
 
+/** POST /v1/x402/settle. `extensions` carries x402 v2 extensions such as `offer-receipt` (a signed receipt). */
+export interface SettlementResponse {
+  success: boolean;
+  transaction: Hex | "";
+  network: string;
+  payer: Address | "";
+  errorReason?: string;
+  extensions?: Record<string, unknown>;
+}
+
 export interface SupportedKind {
   x402Version: 2;
   scheme: "exact";
@@ -406,7 +417,10 @@ export class FacilitatorApi {
 
   supported = () => this.call<{ kinds: SupportedKind[]; feeBps: number }>("/v1/x402/supported");
   verify = (req: FacilitatorRequest) => this.post<VerifyResponse>("/v1/x402/verify", req);
-  settle = (req: FacilitatorRequest) => this.post<{ success: boolean; transaction: Hex | ""; network: string; payer: Address | ""; errorReason?: string }>("/v1/x402/settle", req);
+  /** Settles a payment; a successful answer carries a signed receipt in `extensions["offer-receipt"]` (`receiptOf` reads it). */
+  settle = (req: FacilitatorRequest) => this.post<SettlementResponse>("/v1/x402/settle", req);
+  /** The signed receipt of a settlement made here, by its transaction hash. */
+  receipt = (transaction: Hex) => this.call<ReceiptResponse>(`/v1/x402/receipts/${transaction}`);
   merchant = (address: Address) => this.call<MerchantView>(`/v1/merchants/${address}`);
   directory = () => this.call<{ merchants: { merchant: Address; splitter: Address; name: string; url: string | null; description: string | null; stakeUsd: string }[] }>("/v1/merchants");
 

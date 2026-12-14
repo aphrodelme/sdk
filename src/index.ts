@@ -31,7 +31,11 @@ export {
   signPermit2Payment,
   type MerchantView,
   type SupportedKind,
+  type SettlementResponse,
 } from "./core";
+// signed receipts of x402 settlements, and signed alert webhooks
+export { verifyReceipt } from "./receipts";
+export { verifyAlertSignature } from "./alerts";
 export { agentFromEnv, checkPayment, APHRODEL_MAINNET } from "./quick";
 // agent asks, owner approves
 export { requestApproval, type RequestInput } from "./requests";
@@ -94,4 +98,19 @@ export {
   type FacilitatorRequest,
   type VerifyResponse,
   type Resource,
+  RECEIPT_EXTENSION,
+  RECEIPT_DOMAIN,
+  RECEIPT_TYPES,
+  receiptOf,
+  receiptSigner,
+  isReceipt,
+  type SignedReceipt,
+  type ReceiptPayload,
+  type ReceiptResponse,
+  ALERT_EVENTS,
+  ALERT_SIGNATURE_HEADER,
+  ALERT_DELIVERY_HEADER,
+  ALERT_SIGNATURE_TOLERANCE_S,
+  type AlertEvent,
+  type AlertPayload,
 } from "./shared";

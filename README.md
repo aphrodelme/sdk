@@ -106,6 +106,28 @@ await fac.saveProfile(walletClient, myWallet, { name: "Weather API", url: "https
 Set `maxTimeoutSeconds: 300` in your prices: the facilitator settles an authorization that is still valid for at least
 120 seconds.
 
+## Merchants: signed receipts
+
+Every settlement carries a receipt signed by a check signer that `AphrodelAttestor` lists on chain:
+
+```ts
+import { receiptOf, verifyReceipt, APHRODEL_MAINNET } from "@aphrodel/sdk";
+
+const receipt = receiptOf(settled) ?? (await fac.receipt(settled.transaction as `0x${string}`)).receipt;
+const { ok, signer } = await verifyReceipt(publicClient, APHRODEL_MAINNET.attestor, receipt, { onChain: true });
+```
+
+## Operators: alerts
+
+Alerts for an account's agents (raises, pauses, revokes, 80% of a daily cap, approval requests, endpoints down) are
+set up in Dashboard, Agents. Each webhook delivery is signed with the channel's secret:
+
+```ts
+import { verifyAlertSignature } from "@aphrodel/sdk";
+
+const ok = await verifyAlertSignature(secret, req.headers["x-aphrodel-signature"], rawBody);
+```
+
 ## Data
 
 ```ts
