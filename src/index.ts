@@ -35,6 +35,18 @@ export {
 export { agentFromEnv, checkPayment, APHRODEL_MAINNET } from "./quick";
 // agent asks, owner approves
 export { requestApproval, type RequestInput } from "./requests";
+// merchants: decide whether to serve an x402 payment from the payer's Aphrodel reading
+export {
+  payerGate,
+  payerGateMiddleware,
+  judgePayer,
+  paymentFacts,
+  type PayerDecision,
+  type PayerGateOptions,
+  type PayerReading,
+  type PayerRules,
+  type PaymentFacts,
+} from "./gate";
 export { preflight, allowanceOf, type PreflightStep, type PreflightResult, type Preflight, type Allowance } from "./preflight";
 export {
   aphrodelPolicyModuleAbi,

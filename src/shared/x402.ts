@@ -27,6 +27,8 @@ export interface PaymentRequired {
   error: string;
   resource: Resource;
   accepts: PaymentRequirements[];
+  /** x402 v2 extensions, for example `bazaar` (discovery metadata, see bazaar.ts). */
+  extensions?: Record<string, unknown>;
 }
 
 export interface Eip3009Authorization {
@@ -83,6 +85,8 @@ export interface Permit2Authorization {
 export interface PublicPaymentPayload {
   x402Version: 2;
   resource?: Resource;
+  /** Echoed from the 402 by x402 v2 clients; a `bazaar` entry asks Bazaar-aware facilitators to list the resource. */
+  extensions?: Record<string, unknown>;
   accepted: PublicPaymentRequirements;
   payload: { signature: Hex; authorization?: Eip3009Authorization; permit2Authorization?: Permit2Authorization };
 }

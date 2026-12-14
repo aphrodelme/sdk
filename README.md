@@ -74,6 +74,23 @@ if (v.ok) {
 const free = await readOnChain(publicClient, APHRODEL_MAINNET.lens, payer);   // the same reading, unsigned, from the chain
 ```
 
+## Merchants: gate a payment before it settles
+
+```ts
+import { payerGate, payerGateMiddleware } from "@aphrodel/sdk";
+
+const d = await payerGate(req.headers["payment-signature"]);    // one free AphrodelLens read
+if (!d.allow) return res.status(403).json({ reasons: d.reasons });
+
+// Express or Connect, before the x402 middleware that settles
+app.use("/paid", payerGateMiddleware({ rules: { requireVerified: true } }));
+```
+
+The default rules allow an active agent signer that does not own its account and has a cap for the token being paid.
+Optional rules: `requireWithinFloat`, `requireVerified`, `requireEndpointsLive`, `requireDomainVerified`. Pass
+`check: { apiKey }` to decide from a signed check instead, and keep that check as your record. When the chain read
+fails, `payerGate` throws and the middleware answers 503, or passes the request on with `failOpen: true`.
+
 ## Merchants: take x402 payments
 
 ```ts
