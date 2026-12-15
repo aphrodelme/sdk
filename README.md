@@ -43,6 +43,40 @@ const { path } = await requestApproval(agent.wallet, { apiUrl: "https://api.aphr
 The session signer signs the request; the API builds the owner's call itself and returns an approval link. Nothing
 changes until the owner signs from the wallet that owns the account, and a raise still waits the policy's increase delay.
 
+## Agents: check the payee before paying
+
+Before paying an x402 resource, the agent can read the payee's public security card (the resource's site, or a
+contract address) through the Aphrodel API: its overall security score and its open critical and high findings.
+
+```ts
+import { checkPayee } from "@aphrodel/sdk";
+
+const card = await checkPayee("https://api.example.com/v1/report");
+// card.found, card.score, card.word, card.critical, card.high
+
+// or let the agent refuse by itself: throws PayeeRefused before anything is signed or topped up
+await agent.x402Fetch(url, {}, { payee: { rule: { minScore: 60, maxCritical: 0, maxHigh: 0 } } });
+```
+
+Without a rule, a payee with open critical findings is refused and a payee without a card is let through
+(`requireCard: true` refuses those too). Over HTTP: `GET https://api.aphrodel.me/v1/payee/check?input=<https URL or address>`.
+
+## Agents: pay-per-use channels
+
+For an API called many times, the agent can pay through an x402 `batch-settlement` channel instead of one transfer per
+call: one USDG deposit into the canonical contract (`0x4020074e9dF2ce1deE5A9C1b5c3f541D02a10003`), then a signed
+cumulative voucher with each request.
+
+```ts
+const res = await agent.x402Fetch(url, {}, { channel: { maxDeposit: 1_000_000n } }); // at most 1 USDG per channel
+```
+
+The deposit comes from the float, inside the session caps, and never exceeds `maxDeposit`. A 402 that offers no channel
+is paid with one `exact` payment as before. Unclaimed funds come back by a merchant refund (`(await agent.channels()).refund(url)`)
+or a timed withdrawal the signer starts and finishes (`channelCalls.initiateWithdraw`, then `channelCalls.finalizeWithdraw`
+after the channel's delay, sent with `sendChannelCall`). Channels opened through Aphrodel are listed at
+`GET https://api.aphrodel.me/v1/x402/channels?payer=<address>` or `?payTo=<address>`.
+
 ## Operators: open a session from a script
 
 ```ts

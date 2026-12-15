@@ -51,6 +51,10 @@ export {
   type PayerRules,
   type PaymentFacts,
 } from "./gate";
+// agents: read the payee's public card before paying
+export { checkPayee, guardPayee, PayeeRefused, APHRODEL_API, type PayeeGuard } from "./payee";
+// agents: pay x402 batch-settlement resources from one deposit and a voucher per call
+export { ChannelPayer, channelCalls, channelDeposit, sendChannelCall, DEFAULT_MAX_CHANNEL_DEPOSIT, MIN_CHANNEL_DEPOSIT, type ChannelOptions } from "./channels";
 export { preflight, allowanceOf, type PreflightStep, type PreflightResult, type Preflight, type Allowance } from "./preflight";
 export {
   aphrodelPolicyModuleAbi,
@@ -113,4 +117,15 @@ export {
   ALERT_SIGNATURE_TOLERANCE_S,
   type AlertEvent,
   type AlertPayload,
+  payeeInput,
+  payeeVerdict,
+  DEFAULT_PAYEE_RULE,
+  type PayeeCheck,
+  type PayeeRule,
+  type PayeeVerdict,
+  BATCH_SETTLEMENT,
+  BATCH_SETTLEMENT_SCHEME,
+  batchSettlementAbi,
+  type ChannelView,
+  type ChannelConfigView,
 } from "./shared";

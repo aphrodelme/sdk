@@ -8,3 +8,5 @@ export * from "./requests";
 export * from "./bazaar";
 export * from "./receipts";
 export * from "./alerts";
+export * from "./payee";
+export * from "./channels";

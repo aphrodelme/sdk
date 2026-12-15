@@ -7,7 +7,7 @@ export default defineConfig({
   target: "es2022",
   platform: "node",
   dts: true,
-  external: ["viem"],
+  external: ["viem", /^@x402\//],
   sourcemap: false,
   clean: true,
   splitting: false,

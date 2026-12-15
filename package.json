@@ -14,10 +14,11 @@
     "test": "vitest run",
     "prepare": "tsup"
   },
+  "dependencies": { "@x402/core": "2.34.0", "@x402/evm": "2.34.0" },
   "peerDependencies": { "viem": "^2.21.0" },
   "devDependencies": { "@types/node": "^22.0.0", "tsup": "8.5.1", "typescript": "^5.9.3", "viem": "^2.21.0", "vitest": "^3.2.0" },
   "engines": { "node": ">=18" },
   "repository": { "type": "git", "url": "https://github.com/Aphrodelme/sdk" },
   "homepage": "https://aphrodel.me",
-  "keywords": ["aphrodel", "x402", "ai-agents", "robinhood-chain", "erc-7579", "erc-8004", "safe"]
+  "keywords": ["aphrodel", "x402", "ai-agents", "robinhood-chain", "erc-7579", "erc-8004", "safe", "batch-settlement"]
 }

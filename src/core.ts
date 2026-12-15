@@ -46,6 +46,8 @@ import {
   type PaymentRequirements,
   type ReceiptResponse,
 } from "./shared";
+import { guardPayee, type PayeeGuard } from "./payee";
+import { ChannelPayer, type ChannelOptions } from "./channels";
 
 // ------------------------------------------------------------------ policy
 
@@ -228,16 +230,42 @@ export class AgentClient {
     };
   }
 
-  /** fetch that pays x402 `exact` requirements from the float, topping it up within the caps first. */
-  async x402Fetch(url: string, init: RequestInit = {}): Promise<Response> {
+  private channelPayer: ChannelPayer | null = null;
+
+  /** The channel client for this signer; one per AgentClient, so its channel state is kept between calls. */
+  async channels(opts: ChannelOptions = {}): Promise<ChannelPayer> {
+    if (this.channelPayer) return this.channelPayer;
+    const chainId = await this.publicClient.getChainId();
+    const { account, agentId } = await this.session();
+    const policy = await this.publicClient.readContract({ address: this.module, abi: aphrodelPolicyModuleAbi, functionName: "getPolicy", args: [account, agentId] });
+    const tokens = policy.caps.map((c) => c.token).filter((t) => t !== "0x0000000000000000000000000000000000000000");
+    this.channelPayer = new ChannelPayer(this.wallet, this.publicClient, `eip155:${chainId}`, tokens, (token, amount) => this.ensureFloat(token, amount), opts);
+    return this.channelPayer;
+  }
+
+  /**
+   * fetch that pays an x402 402 from the float, topping it up within the caps first. With `opts.payee`, the resource's
+   * site is checked first and a payee that fails the rule throws `PayeeRefused` before anything is signed or topped up.
+   * With `opts.channel`, a 402 that offers USDG channels (`batch-settlement`) is paid from one channel deposit and a
+   * voucher per request; otherwise with one `exact` payment.
+   */
+  async x402Fetch(url: string, init: RequestInit = {}, opts: { payee?: PayeeGuard; channel?: ChannelOptions } = {}): Promise<Response> {
     const first = await fetch(url, init);
     if (first.status !== 402) return first;
     const header = first.headers.get(HEADER_REQUIRED);
     if (!header) return first;
     const required = decodeHeader<PaymentRequired>(header);
+    if (opts.channel) {
+      const payer = await this.channels(opts.channel);
+      if (payer.offers(required as never)) {
+        if (opts.payee) await guardPayee(url, opts.payee);
+        return payer.pay(url, init, first);
+      }
+    }
     const chainId = await this.publicClient.getChainId();
     const req = required.accepts.find((a) => a.scheme === "exact" && a.network === `eip155:${chainId}`);
     if (!req) return first;
+    if (opts.payee) await guardPayee(url, opts.payee);
     await this.ensureFloat(getAddress(req.asset), BigInt(req.amount));
     const payload = await this.signPayment(req, chainId, required.resource);
     const headers = new Headers(init.headers);
