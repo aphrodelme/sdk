@@ -48,6 +48,7 @@ import {
 } from "./shared";
 import { guardPayee, type PayeeGuard } from "./payee";
 import { ChannelPayer, type ChannelOptions } from "./channels";
+import { hireTerms, jobCalls, openJob, sendJobCall, type HireOptions, type JobAction } from "./jobs";
 
 // ------------------------------------------------------------------ policy
 
@@ -271,6 +272,26 @@ export class AgentClient {
     const headers = new Headers(init.headers);
     headers.set(HEADER_SIGNATURE, encodeHeader(payload));
     return fetch(url, { ...init, headers });
+  }
+
+  /**
+   * Hires an ERC-8004 agent for one job (release "jobs"): tops up the float for the price within the session caps, then
+   * funds the job in the escrow from the signer. Returns the job id; the price stays in escrow until the job settles.
+   */
+  async hireAgent(escrow: Address, usdg: Address, opts: HireOptions): Promise<{ jobId: Hex; hash: Hex }> {
+    const terms = hireTerms(opts);
+    await this.ensureFloat(usdg, terms.amount);
+    return openJob(this.wallet, this.publicClient, escrow, usdg, terms);
+  }
+
+  /** One escrow action from the signer: accept (with a 1 to 5 rating) or dispute a job it opened, deliver or decline one it was hired for, or a deadline action. */
+  async jobAction(escrow: Address, action: JobAction, jobId: Hex, arg?: string | number): Promise<Hex> {
+    const data =
+      action === "accept" ? jobCalls.accept(jobId, Number(arg ?? 5))
+      : action === "resolve" ? jobCalls.resolve(jobId, Number(arg))
+      : action === "deliver" ? jobCalls.deliver(jobId, String(arg ?? ""), typeof arg === "string" && /^(https?|ipfs|ar):\/\//.test(arg) ? arg : "")
+      : jobCalls[action](jobId);
+    return sendJobCall(this.wallet, this.publicClient, escrow, data);
   }
 }
 

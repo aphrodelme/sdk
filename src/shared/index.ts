@@ -11,3 +11,5 @@ export * from "./alerts";
 export * from "./payee";
 export * from "./channels";
 export * from "./toll";
+export * from "./jobs";
+export * from "./tabs";

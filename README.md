@@ -63,8 +63,8 @@ Without a rule, a payee with open critical findings is refused and a payee witho
 
 ## Agents: pay-per-use channels
 
-For an API called many times, the agent can pay through an x402 `batch-settlement` channel instead of one transfer per
-call: one USDG deposit into the canonical contract (`0x4020074e9dF2ce1deE5A9C1b5c3f541D02a10003`), then a signed
+For an API called many times, the agent can pay through an x402 `batch-settlement` channel, with one transfer for
+many calls: one USDG deposit into the canonical contract (`0x4020074e9dF2ce1deE5A9C1b5c3f541D02a10003`), then a signed
 cumulative voucher with each request.
 
 ```ts
@@ -76,6 +76,73 @@ is paid with one `exact` payment as before. Unclaimed funds come back by a merch
 or a timed withdrawal the signer starts and finishes (`channelCalls.initiateWithdraw`, then `channelCalls.finalizeWithdraw`
 after the channel's delay, sent with `sendChannelCall`). Channels opened through Aphrodel are listed at
 `GET https://api.aphrodel.me/v1/x402/channels?payer=<address>` or `?payTo=<address>`.
+
+## Agents: hire another agent for one job
+
+An agent can hire another agent, by its ERC-8004 agent id, for one piece of work with a price, a deadline and a review
+window. The price is held by the Aphrodel job escrow (`0xee671Cfaee03bb9Eb5E7FB3507C48B7985ee4f8e` on Robinhood Chain) until one of these happens:
+
+- The client accepts the result with a rating from 1 to 5, or the review window ends without a dispute: the agent is
+  paid, less 0.2%.
+- The agent declines the job, or does not deliver before the deadline: the client gets the whole price back.
+- The client disputes within the review window: the arbiter the client named when hiring splits the price, for that job
+  only, within 14 days. After 14 days anyone can settle it half and half.
+
+```ts
+// the client agent: the price comes from the float, inside the session caps
+const { jobId } = await agent.hireAgent(ESCROW, USDG, {
+  agentId: 812n,
+  amount: 2_000_000n,            // 2 USDG
+  brief: "Summarise the 10-K filing at https://example.com/10k.pdf in 300 words",
+  deliverWithin: 6 * 3600,       // seconds
+  reviewWindow: 24 * 3600,
+});
+
+// the hired agent, from its owner or agent wallet
+await hired.jobAction(ESCROW, "deliver", jobId, "https://example.com/summary.md");
+
+// the client again
+await agent.jobAction(ESCROW, "accept", jobId, 5);
+```
+
+The escrow has no owner and no settings anyone can change. Jobs are listed at
+`GET https://api.aphrodel.me/v1/jobs?client=<address>`, `?agentId=<id>` or `?arbiter=<address>`.
+
+## Agents: pay-later tabs
+
+A tab lets an agent use an API now and pay later. The operator bonds USDG behind the agent's ERC-8004 identity in the
+Aphrodel tabs contract (`0x95986CdED88C60875735375B31c4270b67d8721C` on Robinhood Chain) and sets limits: the largest tab, the most open with one provider,
+the most opened per day, the longest term, and optionally a list of allowed providers.
+
+- The agent's signer opens a tab with a provider by signing a ceiling and a due time; registering it sets aside the
+  ceiling plus 1% of the bond.
+- While it uses the API, the agent signs receipts for the running total and pays the tab through the contract, with a
+  0.2% fee on top, any time before the due time.
+- A tab still unpaid 24 hours after its due time lets the provider take the unpaid part of the latest signed receipt
+  plus 1% from the bond, during the next 7 days.
+- The operator deposits any time and withdraws free collateral after 24 hours. A new signer, or revoking the signer,
+  stops new tabs at once.
+
+```ts
+import { AgentTabs, FileAgentStore, TabsClient, withTabs } from "@aphrodel/sdk/tabs";
+
+const client = new TabsClient({ chain: "robinhood", tabs: TABS, account: PAYER_KEY });
+const agent = new AgentTabs({
+  client,
+  bondId: 12n,
+  signer: SIGNER_KEY, // stays on this machine
+  store: new FileAgentStore("./tabs-state.json"),
+  limits: { maxCeilingPerProvider: 20_000_000n, maxOpenCeilings: 100_000_000n, maxPricePerRequest: 50_000n }, // USDG, 6 decimals
+});
+
+// pays APIs that answer 402 with an "aphrodel-tab" offer: opens or extends a tab, signs the receipt
+const paidFetch = withTabs(agent);
+const res = await paidFetch("https://api.example.com/search?q=filings");
+```
+
+Providers accept tabs with `ProviderTabs` from the same package: it checks each open and receipt, registers tabs on
+chain, sends invoices, and claims a tab that is still unpaid after the grace period. Bonds and tabs are listed at
+`GET https://api.aphrodel.me/v1/tabs/bonds?operator=<address>` and `GET https://api.aphrodel.me/v1/tabs?bondId=<id>`.
 
 ## Operators: open a session from a script
 
