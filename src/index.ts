@@ -57,6 +57,8 @@ export { checkPayee, guardPayee, PayeeRefused, APHRODEL_API, type PayeeGuard } f
 export { crawlerToll, tollConfigFromEnv, isAiCrawler, tollCovers, usdgUnits, AI_CRAWLERS, TOLL_PROBE_AGENT_UA, type TollConfig } from "./toll";
 // agents: hire another agent for one job, paid through the job escrow
 export { hireTerms, openJob, jobCalls, sendJobCall, type HireOptions, type JobAction } from "./jobs";
+// agents: review an agent you paid; anyone: read an agent's score from paying clients
+export { reviewCall, sendReview, paidReviews, type ReviewOptions } from "./reviews";
 // agents: pay x402 batch-settlement resources from one deposit and a voucher per call
 export { ChannelPayer, channelCalls, channelDeposit, sendChannelCall, DEFAULT_MAX_CHANNEL_DEPOSIT, MIN_CHANNEL_DEPOSIT, type ChannelOptions } from "./channels";
 export { preflight, allowanceOf, type PreflightStep, type PreflightResult, type Preflight, type Allowance } from "./preflight";
@@ -141,4 +143,11 @@ export {
   type JobTerms,
   type JobView,
   type JobStatus,
+  REPUTATION_REGISTRY,
+  PAID_REVIEW_TAG,
+  reputationRegistryAbi,
+  isReviewScore,
+  type PaidReviews,
+  type PaidReview,
+  type ReviewSummary,
 } from "./shared";

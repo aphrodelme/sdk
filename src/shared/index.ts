@@ -13,3 +13,4 @@ export * from "./channels";
 export * from "./toll";
 export * from "./jobs";
 export * from "./tabs";
+export * from "./reviews";

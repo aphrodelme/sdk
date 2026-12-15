@@ -49,6 +49,7 @@ import {
 import { guardPayee, type PayeeGuard } from "./payee";
 import { ChannelPayer, type ChannelOptions } from "./channels";
 import { hireTerms, jobCalls, openJob, sendJobCall, type HireOptions, type JobAction } from "./jobs";
+import { sendReview, type ReviewOptions } from "./reviews";
 
 // ------------------------------------------------------------------ policy
 
@@ -292,6 +293,15 @@ export class AgentClient {
       : action === "deliver" ? jobCalls.deliver(jobId, String(arg ?? ""), typeof arg === "string" && /^(https?|ipfs|ar):\/\//.test(arg) ? arg : "")
       : jobCalls[action](jobId);
     return sendJobCall(this.wallet, this.publicClient, escrow, data);
+  }
+
+  /**
+   * Reviews an agent this signer paid, on the ERC-8004 reputation registry: a whole score from 0 to 100, tagged as an
+   * Aphrodel paid review, with the settlement transaction or job id as proof. Aphrodel's reading counts it because this
+   * signer paid the agent.
+   */
+  async reviewAgent(agentId: bigint, score: number, opts: ReviewOptions = {}): Promise<Hex> {
+    return sendReview(this.wallet, this.publicClient, agentId, score, opts);
   }
 }
 
