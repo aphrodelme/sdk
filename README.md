@@ -202,6 +202,19 @@ const data = operatorCalls.openSession(agentId, signer.address, policy, consent)
 `operatorCalls` also builds `decreasePolicy`, `proposeIncrease`, `applyIncrease`, `cancelIncrease`, `pause`, `unpause`
 and `revoke`. `preflight()` tests a payment against a session before it is signed and names the rule that would refuse it.
 
+## Operators: write the policy in a sentence
+
+```ts
+import { draftPolicy } from "@aphrodel/sdk";
+
+const d = await draftPolicy("At most 2 dollars a call and 20 a day, keep 5 in the float, for two weeks", { signer });
+// d.policy: perTx, perDay, floatMax in atomic USDG, validDays, increaseDelay in seconds
+// d.assumed: defaults filled in; d.notEnforceable: asks the module cannot hold; d.replay: the signer's last 30 days
+```
+
+The API reads the sentence and drafts caps the module accepts; nothing is signed. `draftFromReading` and `replayPolicy`
+are exported too, for checking a draft offline.
+
 ## Merchants: check a payer
 
 ```ts

@@ -61,6 +61,9 @@ export { hireTerms, openJob, jobCalls, sendJobCall, type HireOptions, type JobAc
 export { reviewCall, sendReview, paidReviews, type ReviewOptions } from "./reviews";
 // agents: pay x402 batch-settlement resources from one deposit and a voucher per call
 export { ChannelPayer, channelCalls, channelDeposit, sendChannelCall, DEFAULT_MAX_CHANNEL_DEPOSIT, MIN_CHANNEL_DEPOSIT, type ChannelOptions } from "./channels";
+// operators: a policy from one sentence, replayed over the signer's last 30 days
+export { draftPolicy } from "./policy-draft";
+export { draftFromReading, replay as replayPolicy, POLICY_SENTENCE_MAX, type PolicyDraftResponse, type DraftPolicy, type PolicyReplay, type ReplayItem } from "./shared";
 export { preflight, allowanceOf, type PreflightStep, type PreflightResult, type Preflight, type Allowance } from "./preflight";
 export {
   aphrodelPolicyModuleAbi,
