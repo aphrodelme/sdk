@@ -164,6 +164,26 @@ The registry refuses a review from the agent's own owner or operators, and Aphro
 Aphrodel sessions for the same agent, for its owner's account, or for another agent with the same owner. Over HTTP:
 `GET https://api.aphrodel.me/v1/agents/812/reviews`.
 
+## Operators: quantum-safe approvals
+
+An Aphrodel account is a Safe whose owner key is ECDSA. A quantum-safe approval adds a second signer that does not rest
+on elliptic curves: an SLH-DSA-SHA2-128s key (FIPS 205, hash-based), checked on chain by Aphrodel's SLH-DSA verifier
+(`0xcCb1Aeda3349153f62e3Fc0B70748E72378D443d`). The Aphrodel co-signer (`0xAb39f581C125Cb1CD5dAf49288E33664FC511049`)
+joins the Safe as an owner and the threshold becomes 2 of 2, so every Safe transaction and every ERC-1271 signature needs
+the wallet and an SLH-DSA signature over that exact transaction or message. Agent payments under the session caps are
+unchanged.
+
+```ts
+import { pqKeyFromSeed, pqGuardCalls, pqMessage, safeSignaturesWithCosigner } from "@aphrodel/sdk/pq";
+
+const key = pqKeyFromSeed(seed);   // 48 random bytes kept offline; the public key is 32 bytes
+// pqGuardCalls(...) gives the Safe calls that add the co-signer as an owner; send them from the Safe
+```
+
+Without the key, the wallet announces an exit; after 7 days, and for 7 days, the co-signer approves its own removal and
+nothing else. Exits close once Aphrodel's quantum canary (`0x7b51f6e9CA836A1CCB36FcFc86B50824A99309D6`) trips: a keyless
+address whose ECDSA key nobody holds, so a signature by it would mean the curve has been broken.
+
 ## Operators: open a session from a script
 
 ```ts

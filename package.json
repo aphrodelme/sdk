@@ -9,7 +9,8 @@
   "exports": {
     ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
     "./toll": { "types": "./dist/toll.d.ts", "import": "./dist/toll.js" },
-    "./tabs": { "types": "./dist/tabs.d.ts", "import": "./dist/tabs.js" }
+    "./tabs": { "types": "./dist/tabs.d.ts", "import": "./dist/tabs.js" },
+    "./pq": { "types": "./dist/pq.d.ts", "import": "./dist/pq.js" }
   },
   "files": ["dist", "src", "templates"],
   "scripts": {
@@ -18,7 +19,7 @@
     "test": "vitest run",
     "prepare": "tsup"
   },
-  "dependencies": { "@x402/core": "2.34.0", "@x402/evm": "2.34.0" },
+  "dependencies": { "@noble/post-quantum": "0.7.1", "@x402/core": "2.34.0", "@x402/evm": "2.34.0" },
   "peerDependencies": { "viem": "^2.21.0" },
   "devDependencies": { "@types/node": "^22.0.0", "tsup": "8.5.1", "typescript": "^5.9.3", "viem": "^2.21.0", "vitest": "^3.2.0" },
   "engines": { "node": ">=18" },
