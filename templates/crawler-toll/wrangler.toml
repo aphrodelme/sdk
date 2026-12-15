@@ -1,0 +1,18 @@
+name = "aphrodel-crawler-toll"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Put the Worker in front of your site: replace with your own zone and pattern.
+routes = [{ pattern = "example.com/*", zone_name = "example.com" }]
+
+[vars]
+# Your wallet. The toll pays your Aphrodel payment address for it (create it once on aphrodel.me/merchants).
+APHRODEL_MERCHANT = "0xYourWallet"
+# Price of one page in USDG.
+APHRODEL_TOLL_PRICE = "0.01"
+# Optional: comma separated path prefixes.
+# APHRODEL_TOLL_INCLUDE = "/blog,/docs"
+# APHRODEL_TOLL_EXCLUDE = "/robots.txt,/sitemap.xml"
+# Optional: extra crawler tokens to charge, or tokens to let through.
+# APHRODEL_TOLL_BOTS = "ExampleBot"
+# APHRODEL_TOLL_FREE = "OAI-SearchBot"

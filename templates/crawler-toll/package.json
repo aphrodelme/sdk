@@ -1,0 +1,15 @@
+{
+  "name": "aphrodel-crawler-toll",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@aphrodel/sdk": "github:aphrodelme/sdk"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

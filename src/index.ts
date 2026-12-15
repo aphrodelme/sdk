@@ -53,6 +53,8 @@ export {
 } from "./gate";
 // agents: read the payee's public card before paying
 export { checkPayee, guardPayee, PayeeRefused, APHRODEL_API, type PayeeGuard } from "./payee";
+// sites: charge AI crawlers per page in USDG; also `@aphrodel/sdk/toll`
+export { crawlerToll, tollConfigFromEnv, isAiCrawler, tollCovers, usdgUnits, AI_CRAWLERS, TOLL_PROBE_AGENT_UA, type TollConfig } from "./toll";
 // agents: pay x402 batch-settlement resources from one deposit and a voucher per call
 export { ChannelPayer, channelCalls, channelDeposit, sendChannelCall, DEFAULT_MAX_CHANNEL_DEPOSIT, MIN_CHANNEL_DEPOSIT, type ChannelOptions } from "./channels";
 export { preflight, allowanceOf, type PreflightStep, type PreflightResult, type Preflight, type Allowance } from "./preflight";
@@ -128,4 +130,6 @@ export {
   batchSettlementAbi,
   type ChannelView,
   type ChannelConfigView,
+  TOLL_PROBE_AGENT,
+  type TollProbe,
 } from "./shared";

@@ -140,6 +140,26 @@ await fac.saveProfile(walletClient, myWallet, { name: "Weather API", url: "https
 Set `maxTimeoutSeconds: 300` in your prices: the facilitator settles an authorization that is still valid for at least
 120 seconds.
 
+## Sites: charge AI crawlers per page
+
+The crawler toll sits in front of a website. People reach it as before; AI crawlers (GPTBot, ClaudeBot, PerplexityBot,
+CCBot and the others their operators publish) get an x402 402 and pay per page in USDG to your Aphrodel payment address.
+The toll verifies the payment with the Aphrodel facilitator, fetches the page, settles, and returns it with
+`PAYMENT-RESPONSE`. Error pages are not charged.
+
+```ts
+// Cloudflare Worker on your site's route (ready to deploy: templates/crawler-toll)
+import { crawlerToll, tollConfigFromEnv } from "@aphrodel/sdk/toll";
+
+export default {
+  fetch: (request, env) => crawlerToll(tollConfigFromEnv(env), (r) => fetch(r))(request),
+};
+```
+
+`crawlerToll(config, origin)` is a plain `Request` to `Response` handler, so it also runs in Deno, Bun, Hono or Node.
+`bots` adds crawler names, `free` lets some through, and `include` and `exclude` pick the paths it covers. Check a
+deployed toll with `GET https://api.aphrodel.me/v1/toll/probe?url=https://your-site.com/a-page`.
+
 ## Merchants: signed receipts
 
 Every settlement carries a receipt signed by a check signer that `AphrodelAttestor` lists on chain:
